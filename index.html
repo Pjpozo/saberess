@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Fix&Go - Tu ayuda en carretera. Solicita grúas y accede a guías de reparación DIY.">
+  <meta name="keywords" content="ayuda en carretera, grúa, asistencia vial, reparación coche, DIY, mecánica, Fix&Go">
+  <meta name="author" content="Fix&Go Support">
+  
+  <meta property="og:title" content="Fix&Go - Ayuda en Carretera">
+  <meta property="og:description" content="Asistencia vial rápida y guías de reparación DIY para tu coche.">
+  <meta property="og:type" content="website">
+  
+  <title>Fix&Go - Ayuda en Carretera (Versión Final)</title>
+  
+  <style>
+    /* Variables CSS */
+    :root {
+      --primary-bg: #121212;
+      --secondary-bg: #0d0d0d;
+      --accent-color: #FFA500;
+      --text-primary: #fff;
+      --text-secondary: #ccc;
+      --card-bg: #1e1e1e;
+      --border-radius: 12px;
+      --transition-speed: 0.3s;
+      --shadow-color: rgba(0, 0, 0, 0.4);
+      --danger-color: #e74c3c;
+      --success-color: #2ecc71;
+    }
+
+    /* Estilos generales */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--primary-bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Navegación */
+    .navbar {
+      background-color: var(--secondary-bg);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 8px var(--shadow-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar .logo {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2.5rem;
+      color: var(--accent-color);
+      text-decoration: none;
+    }
+    .navbar-links { display: flex; gap: 1.5rem; }
+    .navbar-links a {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--border-radius);
+      transition: background-color var(--transition-speed) ease, color var(--transition-speed) ease;
+    }
+    .navbar-links a:hover,
+    .navbar-links a.active {
+      background-color: var(--accent-color);
+      color: var(--primary-bg);
+    }
+
+    /* Pantalla de bienvenida */
+    .welcome-screen {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: url('https://placehold.co/1920x1080/0d0d0d/FFA500?text=Fix&Go') no-repeat center center/cover;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 200;
+      text-align: center;
+      animation: fadeIn 1s ease-out forwards;
+    }
+    .welcome-screen h1 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 5rem;
+      text-shadow: 4px 4px 8px var(--shadow-color);
+      animation: pulse 2s infinite alternate;
+    }
+    .welcome-screen button {
+      background-color: var(--accent-color);
+      color: var(--primary-bg);
+      border: none;
+      padding: 1.2rem 2.5rem;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .welcome-screen button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px var(--shadow-color);
+    }
+
+    /* Contenido principal */
+    #main-content {
+      flex-grow: 1;
+      padding: 2rem;
+      display: none;
+      animation: fadeIn 0.8s ease-out forwards;
+    }
+    .content-section {
+      display: none;
+      background-color: var(--card-bg);
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      box-shadow: 0 5px 15px var(--shadow-color);
+      max-width: 900px;
+      margin: 2rem auto;
+    }
+    .content-section.active { display: block; }
+    .content-section h2 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 3rem;
+      color: var(--accent-color);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    /* Formularios y Botones */
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text-secondary); }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 1px solid #333;
+      background-color: #222;
+      color: var(--text-primary);
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--accent-color);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 165, 0, 0.4);
+    }
+    .location-input-group { display: flex; gap: 0.5rem; align-items: center; }
+    #location { flex-grow: 1; }
+    #getLocationBtn {
+        flex-shrink: 0; background-color: #333; border: 1px solid #555; border-radius: var(--border-radius);
+        width: 44px; height: 44px; cursor: pointer; display: flex; justify-content: center; align-items: center;
+        transition: background-color var(--transition-speed);
+    }
+    #getLocationBtn:hover { background-color: var(--accent-color); }
+    #getLocationBtn svg { fill: #fff; width: 22px; height: 22px; }
+    #getLocationBtn:hover svg { fill: var(--primary-bg); }
+    #getLocationBtn:disabled { background-color: #222; cursor: wait; }
+
+    .btn {
+      background-color: var(--accent-color); color: var(--primary-bg); border: none; padding: 1rem 2rem; font-size: 1.1rem;
+      font-weight: bold; border-radius: var(--border-radius); cursor: pointer; display: block; width: fit-content;
+      margin: 1.5rem auto 0; transition: background-color var(--transition-speed) ease, transform 0.2s ease;
+    }
+    .btn:hover { background-color: #FF8C00; transform: translateY(-2px); }
+
+    /* Sección DIY */
+    .diy-issues-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; }
+    .diy-card {
+      background-color: #2a2a2a; border-radius: var(--border-radius); padding: 1.5rem; text-align: center;
+      cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; border: 1px solid transparent;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 150px;
+    }
+    .diy-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px var(--shadow-color); border-color: var(--accent-color); }
+    .diy-card svg { width: 48px; height: 48px; fill: var(--accent-color); margin-bottom: 0.8rem; }
+    .diy-card p { font-weight: bold; }
+    .diy-guide-content { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #333; }
+    .diy-guide-content .guide-wrapper { display: none; }
+    .diy-guide-content .guide-wrapper.active { display: block; }
+    .diy-guide-content h3 { font-family: 'Bebas Neue', cursive; font-size: 2rem; color: var(--accent-color); text-align: center; }
+    .diy-guide-content ol { list-style-position: inside; padding-left: 0; }
+
+    /* Estilos para la estructura de guía corregida */
+    .diy-guide-content li {
+        background-color: #252525;
+        padding: 1rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 1.5rem;
+        list-style-type: none; /* Quitamos el número por defecto para añadirlo manualmente */
+        counter-increment: step-counter; /* Llevamos la cuenta de los pasos */
+    }
+    .step-text {
+        margin-bottom: 1rem;
+        display: block; /* Asegura que el :before funcione correctamente */
+    }
+    .step-text::before {
+        content: counter(step-counter) ". "; /* Añadimos el número del paso */
+        font-weight: bold;
+        color: var(--accent-color);
+        margin-right: 0.5rem;
+    }
+    .step-text[contenteditable="true"]:focus {
+        outline: 2px dashed var(--accent-color);
+        box-shadow: 0 0 8px rgba(255, 165, 0, 0.5);
+        padding: 0.5rem;
+        border-radius: var(--border-radius);
+        background-color: #303030;
+    }
+    .step-image-section {
+        border-top: 1px solid #444;
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+    .step-image-container {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+        background-color: #333;
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+    }
+    .step-image { width: 100%; height: 100%; object-fit: cover; }
+    .upload-overlay {
+        position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+        background-color: rgba(0,0,0,0.6); color: white; display: flex; justify-content: center;
+        align-items: center; text-align: center; font-size: 1rem; font-weight: bold;
+        cursor: pointer; opacity: 0; transition: opacity var(--transition-speed);
+    }
+    .step-image-container:hover .upload-overlay { opacity: 1; }
+    input[type="file"].hidden-upload { display: none; }
+
+
+    /* Sección Talleres */
+    .workshop-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .workshop-card {
+      background-color: #2a2a2a; padding: 1.5rem; border-radius: var(--border-radius);
+      border-left: 5px solid var(--accent-color); cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .workshop-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px var(--shadow-color); }
+    .workshop-card h3 { font-family: 'Bebas Neue', cursive; font-size: 1.8rem; color: var(--accent-color); margin-bottom: 0.5rem; }
+    .workshop-card p { margin-bottom: 0.5rem; color: var(--text-secondary); }
+
+    /* Modal */
+    .modal {
+      display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.7); justify-content: center; align-items: center;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    .modal-content {
+      background-color: var(--card-bg); padding: 2rem; border-radius: var(--border-radius);
+      width: 90%; max-width: 500px; position: relative; animation: slideIn 0.3s ease-out forwards;
+    }
+    .close-button {
+      font-size: 2rem; font-weight: bold; position: absolute; top: 10px; right: 20px;
+      cursor: pointer; color: var(--text-secondary);
+    }
+    .close-button:hover { color: var(--text-primary); }
+    .modal-content .tab-buttons { display: flex; justify-content: center; margin-bottom: 1.5rem; gap: 0.5rem; }
+    .modal-content .tab-buttons button {
+      background-color: #333; color: var(--text-secondary); border: none; padding: 0.8rem 1.5rem;
+      border-radius: var(--border-radius); cursor: pointer;
+    }
+    .modal-content .tab-buttons button.active { background-color: var(--accent-color); color: var(--primary-bg); }
+    .modal-content h3 { font-family: 'Bebas Neue', cursive; font-size: 2.5rem; color: var(--accent-color); text-align: center; margin-bottom: 1.5rem; }
+    .modal-content p { margin-bottom: 1rem; }
+    
+    /* Mensajes */
+    .message-box {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background-color: var(--success-color); color: var(--primary-bg); padding: 1rem 2rem;
+      border-radius: var(--border-radius); z-index: 1100; opacity: 0; visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .message-box.show { opacity: 1; visibility: visible; }
+    .message-box.error { background-color: var(--danger-color); }
+    
+    /* Animaciones */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideIn { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+
+    /* Responsividad */
+    @media (max-width: 768px) {
+      .navbar { flex-direction: column; }
+      .navbar-links { margin-top: 1rem; }
+      .welcome-screen h1 { font-size: 3.5rem; }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="#" class="logo">Fix&Go</a>
+    <div class="navbar-links">
+      <a href="#" id="towTruckNav" data-section="towTruck" class="active">Grúa</a>
+      <a href="#" id="diyHelpNav" data-section="diyHelp">Ayuda DIY</a>
+      <a href="#" id="workshopsNav" data-section="workshops">Talleres</a>
+      <a href="#" id="profileNav" data-section="profile">Perfil</a>
+    </div>
+  </nav>
+
+  <div class="welcome-screen" id="welcomeScreen">
+    <h1>Bienvenido a Fix&Go</h1>
+    <button id="enterAppBtn">Entrar</button>
+  </div>
+
+  <main id="main-content">
+    
+    <section id="towTruckSection" class="content-section active">
+      <h2>Solicitar Grúa</h2>
+      <form id="towTruckForm">
+        <div class="form-group">
+            <label for="location">Ubicación Actual</label>
+            <div class="location-input-group">
+                <input type="text" id="location" placeholder="Ej: Calle Falsa 123 o pulsa el botón ->" required>
+                <button type="button" id="getLocationBtn" title="Obtener mi ubicación actual">
+                    <svg viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+                </button>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="vehicleType">Tipo de Vehículo</label>
+            <select id="vehicleType" required>
+                <option value="">Selecciona un tipo</option>
+                <option value="coche">Coche</option>
+                <option value="moto">Moto</option>
+                <option value="furgoneta">Furgoneta</option>
+                <option value="camion">Camión Ligero</option>
+                <option value="otro">Otro</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="otherVehicleTypeGroup" style="display: none;">
+            <label for="otherVehicleType">Por favor, especifica el tipo de vehículo</label>
+            <input type="text" id="otherVehicleType" placeholder="Ej: Tractor, Scooter eléctrico...">
+        </div>
+        
+        <div class="form-group">
+            <label for="problemDescription">Descripción del Problema</label>
+            <textarea id="problemDescription" rows="4" placeholder="Ej: El motor no arranca, sale humo del capó..." required></textarea>
+        </div>
+        <button type="submit" class="btn">Confirmar Solicitud</button>
+      </form>
+    </section>
+    
+    <section id="diyHelpSection" class="content-section">
+      <h2>Ayuda DIY para tu Vehículo</h2>
+      <p id="diyIntroText" style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">Selecciona una avería para ver su guía.</p>
+      <div class="diy-issues-grid" id="diyIssuesGrid"></div>
+      <div id="diyGuideContent" class="diy-guide-content" style="display: none;">
+
+          <!-- Plantillas de guía con todos los pasos restaurados y la nueva estructura -->
+          <div id="flatTire_guide" class="guide-wrapper"><h3>Guía: Neumático Pinchado</h3><ol><li><p class="step-text">Detén el coche en un lugar seguro y plano.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+1" alt="Imagen del paso 1" class="step-image"></div></div></li><li><p class="step-text">Saca el neumático de repuesto, el gato y la llave de ruedas.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+2" alt="Imagen del paso 2" class="step-image"></div></div></li><li><p class="step-text">Afloja las tuercas del neumático dañado antes de levantar el coche.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+3" alt="Imagen del paso 3" class="step-image"></div></div></li><li><p class="step-text">Usa el gato para levantar el coche hasta que la rueda no toque el suelo.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+4" alt="Imagen del paso 4" class="step-image"></div></div></li><li><p class="step-text">Quita las tuercas y retira el neumático dañado.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+5" alt="Imagen del paso 5" class="step-image"></div></div></li><li><p class="step-text">Monta el neumático de repuesto y aprieta las tuercas a mano.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+6" alt="Imagen del paso 6" class="step-image"></div></div></li><li><p class="step-text">Baja el coche y aprieta firmemente las tuercas con la llave.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+7" alt="Imagen del paso 7" class="step-image"></div></div></li></ol></div>
+          <div id="deadBattery_guide" class="guide-wrapper"><h3>Guía: Batería Descargada</h3><ol><li><p class="step-text">Consigue cables de arranque y otro vehículo con la batería cargada.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+1" alt="Imagen del paso 1" class="step-image"></div></div></li><li><p class="step-text">Conecta el cable rojo al borne positivo (+) de la batería descargada.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+2" alt="Imagen del paso 2" class="step-image"></div></div></li><li><p class="step-text">Conecta el otro extremo del cable rojo al borne positivo (+) de la batería cargada.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+3" alt="Imagen del paso 3" class="step-image"></div></div></li><li><p class="step-text">Conecta el cable negro al borne negativo (-) de la batería cargada.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+4" alt="Imagen del paso 4" class="step-image"></div></div></li><li><p class="step-text">Conecta el otro extremo del negro a una pieza metálica del motor del coche descargado.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+5" alt="Imagen del paso 5" class="step-image"></div></div></li><li><p class="step-text">Arranca el vehículo auxiliar y déjalo funcionar unos minutos.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+6" alt="Imagen del paso 6" class="step-image"></div></div></li><li><p class="step-text">Intenta arrancar tu coche. Una vez encendido, retira los cables en orden inverso.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+7" alt="Imagen del paso 7" class="step-image"></div></div></li></ol></div>
+          <div id="overheating_guide" class="guide-wrapper"><h3>Guía: Sobrecalentamiento</h3><ol><li><p class="step-text">Detén el vehículo de forma segura y apaga el motor inmediatamente.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+1" alt="Imagen del paso 1" class="step-image"></div></div></li><li><p class="step-text">No abras el capó hasta que el motor se haya enfriado (mínimo 30 min).</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+2" alt="Imagen del paso 2" class="step-image"></div></div></li><li><p class="step-text">Revisa el nivel de refrigerante en el depósito de expansión.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+3" alt="Imagen del paso 3" class="step-image"></div></div></li><li><p class="step-text">Si está bajo, rellena con refrigerante o agua destilada.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+4" alt="Imagen del paso 4" class="step-image"></div></div></li><li><p class="step-text">Busca fugas visibles en mangueras y radiador.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+5" alt="Imagen del paso 5" class="step-image"></div></div></li><li><p class="step-text">Si el problema es grave, llama a una grúa.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+6" alt="Imagen del paso 6" class="step-image"></div></div></li></ol></div>
+          <div id="brakeProblem_guide" class="guide-wrapper"><h3>Guía: Problemas de Frenos</h3><ol><li><p class="step-text">Si el pedal de freno está blando, puede haber aire o una fuga en el sistema.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+1" alt="Imagen del paso 1" class="step-image"></div></div></li><li><p class="step-text">Revisa el nivel de líquido de frenos. Si está bajo, rellénalo.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+2" alt="Imagen del paso 2" class="step-image"></div></div></li><li><p class="step-text">Si escuchas un chirrido, las pastillas de freno pueden estar desgastadas.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+3" alt="Imagen del paso 3" class="step-image"></div></div></li><li><p class="step-text">Si el coche vibra al frenar, los discos pueden estar deformados.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+4" alt="Imagen del paso 4" class="step-image"></div></div></li><li><p class="step-text">La mayoría de los problemas de frenos requieren atención profesional.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+5" alt="Imagen del paso 5" class="step-image"></div></div></li></ol></div>
+          <div id="engineLight_guide" class="guide-wrapper"><h3>Guía: Luz de Motor Encendida</h3><ol><li><p class="step-text">Una causa común es un tapón de gasolina mal cerrado. Verifícalo.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+1" alt="Imagen del paso 1" class="step-image"></div></div></li><li><p class="step-text">Una luz fija indica un fallo, pero usualmente no es una emergencia.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+2" alt="Imagen del paso 2" class="step-image"></div></div></li><li><p class="step-text">Una luz parpadeando indica un problema serio. Detente y llama a un profesional.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+3" alt="Imagen del paso 3" class="step-image"></div></div></li><li><p class="step-text">Puedes usar un escáner OBD-II para leer el código de error.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+4" alt="Imagen del paso 4" class="step-image"></div></div></li><li><p class="step-text">Lleva tu coche a un taller para un diagnóstico preciso.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+5" alt="Imagen del paso 5" class="step-image"></div></div></li></ol></div>
+          <div id="noStart_guide" class="guide-wrapper"><h3>Guía: El Coche No Arranca</h3><ol><li><p class="step-text">Gira la llave. ¿Se encienden las luces del tablero?</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+1" alt="Imagen del paso 1" class="step-image"></div></div></li><li><p class="step-text">Si no hay luces, probablemente es la batería (ver guía de batería).</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+2" alt="Imagen del paso 2" class="step-image"></div></div></li><li><p class="step-text">Si hay luces pero solo oyes un 'clic', puede ser el motor de arranque.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+3" alt="Imagen del paso 3" class="step-image"></div></div></li><li><p class="step-text">Si el motor gira pero no arranca, puede ser un problema de combustible o de encendido.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+4" alt="Imagen del paso 4" class="step-image"></div></div></li><li><p class="step-text">Asegúrate de tener combustible en el tanque.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+5" alt="Imagen del paso 5" class="step-image"></div></div></li><li><p class="step-text">Si no encuentras la causa, necesitarás ayuda profesional.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+6" alt="Imagen del paso 6" class="step-image"></div></div></li></ol></div>
+          <div id="fuelIssue_guide" class="guide-wrapper"><h3>Guía: Problemas de Combustible</h3><ol><li><p class="step-text">El síntoma más obvio es que el coche no arranque o se pare.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+1" alt="Imagen del paso 1" class="step-image"></div></div></li><li><p class="step-text">Primero, asegúrate de que tienes combustible.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+2" alt="Imagen del paso 2" class="step-image"></div></div></li><li><p class="step-text">Un filtro de combustible obstruido puede causar problemas. Reemplazarlo es una tarea de mantenimiento.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+3" alt="Imagen del paso 3" class="step-image"></div></div></li><li><p class="step-text">La bomba de combustible podría haber fallado.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+4" alt="Imagen del paso 4" class="step-image"></div></div></li><li><p class="step-text">Los inyectores sucios también pueden causar un rendimiento pobre.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+5" alt="Imagen del paso 5" class="step-image"></div></div></li><li><p class="step-text">Salvo quedarte sin gasolina, estos problemas suelen requerir un mecánico.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+6" alt="Imagen del paso 6" class="step-image"></div></div></li></ol></div>
+          <div id="wiperFault_guide" class="guide-wrapper"><h3>Guía: Fallo Limpiaparabrisas</h3><ol><li><p class="step-text">Revisa el fusible de los limpiaparabrisas en la caja de fusibles.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+1" alt="Imagen del paso 1" class="step-image"></div></div></li><li><p class="step-text">Si el fusible está bien, las escobillas podrían estar pegadas al cristal por hielo o suciedad.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+2" alt="Imagen del paso 2" class="step-image"></div></div></li><li><p class="step-text">El motor del limpiaparabrisas puede haber fallado.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+3" alt="Imagen del paso 3" class="step-image"></div></div></li><li><p class="step-text">El interruptor en la columna de dirección también puede ser el culpable.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+4" alt="Imagen del paso 4" class="step-image"></div></div></li><li><p class="step-text">Revisa el nivel del líquido limpiaparabrisas si solo falla el rociador.</p><div class="step-image-section"><div class="step-image-container"><img src="https://placehold.co/400x225/333/ccc?text=Imagen+Paso+5" alt="Imagen del paso 5" class="step-image"></div></div></li></ol></div>
+          
+          <button class="btn" id="backToDiyListBtn" style="margin-top: 2rem;">Volver a la lista</button>
+      </div>
+    </section>
+
+    <section id="workshopsSection" class="content-section">
+      <h2>Encuentra Talleres</h2>
+      <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">Haz clic en un taller para ver más detalles.</p>
+      <div id="workshopList" class="workshop-list"></div>
+    </section>
+  </main>
+
+  <!-- Modales -->
+  <div id="profileModal" class="modal"><div class="modal-content"><span class="close-button" id="closeProfileModal">×</span><h3>Gestión de Perfil</h3><div class="tab-buttons"><button id="showLoginTab" class="active">Iniciar Sesión</button><button id="showRegisterTab">Registrarse</button></div><div id="loginRegisterForm"><form id="loginForm"><div class="form-group"><label for="loginEmail">Email</label><input type="email" id="loginEmail" required></div><div class="form-group"><label for="loginPassword">Contraseña</label><input type="password" id="loginPassword" required></div><button type="submit" class="btn">Iniciar Sesión</button></form><form id="registerForm" style="display: none;"><div class="form-group"><label for="registerName">Nombre</label><input type="text" id="registerName" required></div><div class="form-group"><label for="registerEmail">Email</label><input type="email" id="registerEmail" required></div><div class="form-group"><label for="registerPassword">Contraseña</label><input type="password" id="registerPassword" required></div><button type="submit" class="btn">Registrarse</button></form><p id="authMessage" style="text-align: center; margin-top: 1rem;"></p></div><div id="profileInfoDisplay" style="display: none; text-align: center;"><p><strong>Nombre:</strong> <span id="modalDisplayName"></span></p><p><strong>Email:</strong> <span id="modalDisplayEmail"></span></p><button class="btn" id="logoutBtnModal" style="margin-top: 2rem;">Cerrar Sesión</button></div></div></div>
+  <div id="workshopModal" class="modal"><div class="modal-content"><span class="close-button" id="closeWorkshopModal">×</span><h3 id="workshopModalName"></h3><p><strong>Dirección:</strong> <span id="workshopModalAddress"></span></p><p><strong>Teléfono:</strong> <span id="workshopModalPhone"></span></p><p><strong>Especialidades:</strong> <span id="workshopModalSpecialties"></span></p></div></div>
+  <div id="messageBox" class="message-box"></div>
+
+  <script>
+    const AppState = { currentUser: null };
+    const ADMIN_EMAIL = 'Batman@gotica.com';
+    let guidesState = {}; // <-- NUEVO: Variable para el estado de las guías
+
+    const DOM = {
+      navbarLinks: document.querySelector('.navbar-links'),
+      profileNav: document.getElementById('profileNav'),
+      mainContent: document.getElementById('main-content'),
+      welcomeScreen: document.getElementById('welcomeScreen'),
+      enterAppBtn: document.getElementById('enterAppBtn'),
+      diyIntroText: document.getElementById('diyIntroText'),
+      diyIssuesGrid: document.getElementById('diyIssuesGrid'),
+      diyGuideContent: document.getElementById('diyGuideContent'),
+      backToDiyListBtn: document.getElementById('backToDiyListBtn'),
+      profileModal: document.getElementById('profileModal'),
+      closeProfileModal: document.getElementById('closeProfileModal'),
+      loginRegisterForm: document.getElementById('loginRegisterForm'),
+      profileInfoDisplay: document.getElementById('profileInfoDisplay'),
+      showLoginTab: document.getElementById('showLoginTab'),
+      showRegisterTab: document.getElementById('showRegisterTab'),
+      loginForm: document.getElementById('loginForm'),
+      registerForm: document.getElementById('registerForm'),
+      authMessage: document.getElementById('authMessage'),
+      modalDisplayName: document.getElementById('modalDisplayName'),
+      modalDisplayEmail: document.getElementById('modalDisplayEmail'),
+      logoutBtnModal: document.getElementById('logoutBtnModal'),
+      messageBox: document.getElementById('messageBox'),
+      towTruckForm: document.getElementById('towTruckForm'),
+      workshopList: document.getElementById('workshopList'),
+      workshopModal: document.getElementById('workshopModal'),
+      closeWorkshopModal: document.getElementById('closeWorkshopModal'),
+      workshopModalName: document.getElementById('workshopModalName'),
+      workshopModalAddress: document.getElementById('workshopModalAddress'),
+      workshopModalPhone: document.getElementById('workshopModalPhone'),
+      workshopModalSpecialties: document.getElementById('workshopModalSpecialties'),
+      locationInput: document.getElementById('location'),
+      getLocationBtn: document.getElementById('getLocationBtn'),
+      vehicleTypeSelect: document.getElementById('vehicleType'),
+      otherVehicleGroup: document.getElementById('otherVehicleTypeGroup'),
+      otherVehicleInput: document.getElementById('otherVehicleType'),
+    };
+
+    const Utils = {
+      showMessage: (message, isError = false) => {
+        DOM.messageBox.textContent = message;
+        DOM.messageBox.className = `message-box show ${isError ? 'error' : ''}`;
+        setTimeout(() => DOM.messageBox.classList.remove('show'), 3000);
+      },
+    };
+    
+    // --- DATOS (con iconos SVG originales restaurados) ---
+    const diyIssues = [
+      { id: 'flatTire', name: 'Neumático Pinchado', icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-14h2v6h-2zm0 8h2v2h-2z"/></svg>` },
+      { id: 'deadBattery', name: 'Batería Descargada', icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4zM11 18v-6h2v6h-2z"/></svg>` },
+      { id: 'overheating', name: 'Sobrecalentamiento', icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10.21 4.72C10.74 4.2 11.33 4 12 4s1.26.2 1.79.72c1.7 1.63 2.97 3.56 3.76 5.56.76 1.93.95 3.9.75 5.86l-.16 1.54C18 20.31 16.34 22 14.28 22H9.72C7.66 22 6 20.31 6 18.23l-.16-1.54c-.2-1.96-.01-3.93.75-5.86.79-2 2.06-3.93 3.76-5.56zM12 20c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"/></svg>` },
+      { id: 'brakeProblem', name: 'Problemas de Frenos', icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-2-12h4v2h-4zm0 4h4v2h-4zm0 4h4v2h-4z"/></svg>` },
+      { id: 'engineLight', name: 'Luz de Motor Encendida', icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h2v2h-2zm0-10h2v8h-2z"/></svg>` },
+      { id: 'noStart', name: 'El Coche No Arranca', icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-14h2v6h-2zm0 8h2v2h-2z"/></svg>` },
+      { id: 'fuelIssue', name: 'Problemas de Combustible', icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 7V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v3H5c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2h-1zm-9 14H7v-8h2v8zm4 0h-2v-8h2v8zm4 0h-2v-8h2v8zM17 7h-1V4h1v3z"/></svg>` },
+      { id: 'wiperFault', name: 'Fallo Limpiaparabrisas', icon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 12h-2c0-2.07-1.13-3.87-2.8-4.85l1.6-1.6C17.37 6.47 18.77 8.9 19 12zm-8-9H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h6V3zm0 16H5v-4h6v4zm0-6H5v-4h6v4z"/></svg>` },
+    ];
+    const workshopData = [
+        { id: 1, name: "Mecánica Rápida Veloz", address: "Av. de la Automoción, 1, Madrid", phone: "912 345 678", specialties: "Neumáticos, Cambios de aceite, Frenos." },
+        { id: 2, name: "Taller Hermanos Piston", address: "Carrer de la Clau Anglesa, 25, Barcelona", phone: "934 567 890", specialties: "Motor, Electricidad, Diagnosis." },
+        { id: 3, name: "Auto-Reparaciones El Mago", address: "Plaza del Motor, 5, Valencia", phone: "967 890 123", specialties: "Chapa y Pintura, Aire Acondicionado." },
+        { id: 4, name: "El Engranaje Perfecto", address: "Calle de la Rueda, 88, Sevilla", phone: "955 123 456", specialties: "Transmisiones, Embragues, Mantenimiento general." },
+    ];
+    
+    // --- Lógica de la aplicación ---
+
+    // NUEVO: Función para guardar el estado de las guías en localStorage
+    function saveGuidesState() {
+        localStorage.setItem('fixGoGuidesData', JSON.stringify(guidesState));
+    }
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(sectionId + 'Section').classList.add('active');
+      DOM.navbarLinks.querySelectorAll('a').forEach(l => l.classList.toggle('active', l.dataset.section === sectionId));
+      if (sectionId === 'diyHelp') backToDiyList();
+    }
+
+    function enterApp() {
+      DOM.welcomeScreen.style.display = 'none';
+      DOM.mainContent.style.display = 'block';
+      showSection('towTruck');
+    }
+
+    async function handleGetLocation() {
+        if (!navigator.geolocation) return Utils.showMessage('La geolocalización no es compatible.', true);
+        DOM.getLocationBtn.disabled = true;
+        DOM.locationInput.placeholder = "Ubicando...";
+        try {
+            const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 }));
+            const { latitude, longitude } = position.coords;
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            if (!response.ok) throw new Error('Servicio de geocodificación no disponible.');
+            const data = await response.json();
+            DOM.locationInput.value = data.display_name || `${latitude}, ${longitude}`;
+            Utils.showMessage('Ubicación encontrada.');
+        } catch (err) {
+            let message = "Error al obtener la ubicación.";
+            if (err.code) {
+                switch (err.code) {
+                    case 1: message = "Permiso de ubicación denegado."; break;
+                    case 2: message = "La ubicación no está disponible."; break;
+                    case 3: message = "Tiempo de espera agotado."; break;
+                }
+            }
+            Utils.showMessage(message, true);
+        } finally {
+            DOM.getLocationBtn.disabled = false;
+            DOM.locationInput.placeholder = "Ej: Calle Falsa 123, Ciudad";
+        }
+    }
+    
+    function handleVehicleTypeChange() {
+        const isOtherSelected = DOM.vehicleTypeSelect.value === 'otro';
+        DOM.otherVehicleGroup.style.display = isOtherSelected ? 'block' : 'none';
+        DOM.otherVehicleInput.required = isOtherSelected;
+    }
+
+    function renderWorkshops() {
+        DOM.workshopList.innerHTML = '';
+        workshopData.forEach(shop => {
+            const card = document.createElement('div');
+            card.className = 'workshop-card';
+            card.dataset.id = shop.id;
+            card.innerHTML = `<h3>${shop.name}</h3><p>${shop.address}</p>`;
+            card.addEventListener('click', () => showWorkshopModal(shop.id));
+            DOM.workshopList.appendChild(card);
+        });
+    }
+
+    function showWorkshopModal(shopId) {
+        const shop = workshopData.find(s => s.id === shopId);
+        if (!shop) return;
+        DOM.workshopModalName.textContent = shop.name;
+        DOM.workshopModalAddress.textContent = shop.address;
+        DOM.workshopModalPhone.textContent = shop.phone;
+        DOM.workshopModalSpecialties.textContent = shop.specialties;
+        DOM.workshopModal.style.display = 'flex';
+    }
+    function closeWorkshopModal() { DOM.workshopModal.style.display = 'none'; }
+    
+    function renderDiyIssues() {
+      DOM.diyIssuesGrid.innerHTML = '';
+      diyIssues.forEach(issue => {
+        const card = document.createElement('div');
+        card.classList.add('diy-card');
+        card.innerHTML = `${issue.icon}<p>${issue.name}</p>`;
+        card.addEventListener('click', () => showDiyGuide(issue.id));
+        DOM.diyIssuesGrid.appendChild(card);
+      });
+    }
+    
+    // MODIFICADO: Función para mostrar las guías, ahora carga y guarda los cambios
+    function showDiyGuide(issueId) {
+        DOM.diyIntroText.style.display = 'none';
+        DOM.diyIssuesGrid.style.display = 'none';
+        DOM.diyGuideContent.style.display = 'block';
+
+        document.querySelectorAll('.guide-wrapper').forEach(g => g.classList.remove('active'));
+        
+        const guideId = `${issueId}_guide`;
+        const guideToShow = document.getElementById(guideId);
+        if (!guideToShow) return;
+
+        // Cargar contenido desde el estado guardado
+        const currentGuideSteps = guidesState[guideId] || [];
+        guideToShow.querySelectorAll('li').forEach((li, index) => {
+            const stepData = currentGuideSteps[index];
+            if (stepData) {
+                li.querySelector('.step-text').innerHTML = stepData.text;
+                li.querySelector('.step-image').src = stepData.image;
+            }
+        });
+
+        guideToShow.style.counterReset = 'step-counter';
+        guideToShow.classList.add('active');
+
+        // Limpiar controles de administrador antiguos
+        document.querySelectorAll('.upload-overlay').forEach(o => o.remove());
+        document.querySelectorAll('.step-text[contenteditable="true"]').forEach(t => {
+            t.contentEditable = false;
+            t.onblur = null;
+        });
+
+        const isAdmin = AppState.currentUser && AppState.currentUser.email === ADMIN_EMAIL;
+        
+        if (isAdmin) {
+            guideToShow.querySelectorAll('li').forEach((li, index) => {
+                const textElement = li.querySelector('.step-text');
+                const imageContainer = li.querySelector('.step-image-container');
+                const imageElement = li.querySelector('.step-image');
+
+                // Hacer texto editable y guardar al perder el foco
+                textElement.contentEditable = true;
+                textElement.onblur = () => {
+                    guidesState[guideId][index].text = textElement.innerHTML;
+                    saveGuidesState();
+                    Utils.showMessage('Texto del paso guardado.');
+                };
+
+                // Añadir superposición para subir imagen
+                const inputId = `upload-${issueId}-${index}`;
+                let fileInput = imageContainer.querySelector(`#${inputId}`);
+                if (!fileInput) {
+                    fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.accept = 'image/*';
+                    fileInput.className = 'hidden-upload';
+                    fileInput.id = inputId;
+                    imageContainer.appendChild(fileInput);
+
+                    fileInput.addEventListener('change', (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (event) => {
+                                const newImageSrc = event.target.result;
+                                imageElement.src = newImageSrc;
+                                // Guardar la nueva imagen en el estado
+                                guidesState[guideId][index].image = newImageSrc;
+                                saveGuidesState();
+                                Utils.showMessage('Imagen del paso guardada.');
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                }
+                
+                const uploadOverlay = document.createElement('label');
+                uploadOverlay.htmlFor = inputId;
+                uploadOverlay.className = 'upload-overlay';
+                uploadOverlay.textContent = 'Cambiar Imagen';
+                imageContainer.appendChild(uploadOverlay);
+            });
+        }
+    }
+    
+    function backToDiyList() {
+      DOM.diyGuideContent.style.display = 'none';
+      DOM.diyIssuesGrid.style.display = 'grid';
+      DOM.diyIntroText.style.display = 'block';
+    }
+    
+    function handleTowTruckSubmit(e) {
+        e.preventDefault();
+        let vehicleInfo = DOM.vehicleTypeSelect.value === 'otro'
+            ? DOM.otherVehicleInput.value.trim() || 'Otro (no especificado)'
+            : DOM.vehicleTypeSelect.value;
+        Utils.showMessage(`Solicitud para "${vehicleInfo}" enviada.`);
+        DOM.towTruckForm.reset();
+        handleVehicleTypeChange();
+    }
+
+    function openProfileModal() {
+      DOM.profileModal.style.display = 'flex';
+      updateProfileModalContent(!!AppState.currentUser);
+      if(!AppState.currentUser) switchAuthTab('login');
+    }
+    function closeProfileModal() { DOM.profileModal.style.display = 'none'; }
+    function switchAuthTab(tab) {
+        DOM.loginForm.style.display = (tab === 'login') ? 'block' : 'none';
+        DOM.registerForm.style.display = (tab === 'register') ? 'block' : 'none';
+        DOM.showLoginTab.classList.toggle('active', tab === 'login');
+        DOM.showRegisterTab.classList.toggle('active', tab === 'register');
+        DOM.authMessage.textContent = '';
+    }
+    function updateProfileNavLink() {
+      DOM.profileNav.textContent = AppState.currentUser ? `Hola, ${AppState.currentUser.name.split(' ')[0]}` : 'Perfil';
+    }
+    function updateProfileModalContent(isLoggedIn) {
+        DOM.loginRegisterForm.style.display = isLoggedIn ? 'none' : 'block';
+        DOM.profileInfoDisplay.style.display = isLoggedIn ? 'block' : 'none';
+        if (isLoggedIn) {
+            DOM.modalDisplayName.textContent = AppState.currentUser.name;
+            DOM.modalDisplayEmail.textContent = AppState.currentUser.email;
+        }
+    }
+    function loginUser(e) {
+        e.preventDefault();
+        const users = JSON.parse(localStorage.getItem('fixGoUsers')) || [];
+        const user = users.find(u => u.email === DOM.loginForm.loginEmail.value && u.password === DOM.loginForm.loginPassword.value);
+        if (user) {
+            AppState.currentUser = user;
+            localStorage.setItem('currentUserFixGo', JSON.stringify(user));
+            updateProfileNavLink();
+            updateProfileModalContent(true);
+            Utils.showMessage('Inicio de sesión exitoso.');
+            if(document.getElementById('diyHelpSection').classList.contains('active')) backToDiyList(); // Recargar la vista de guías
+            closeProfileModal();
+        } else {
+            DOM.authMessage.textContent = 'Email o contraseña incorrectos.';
+            DOM.authMessage.style.color = 'var(--danger-color)';
+        }
+    }
+    function registerUser(e) {
+        e.preventDefault();
+        const newUser = { name: DOM.registerForm.registerName.value, email: DOM.registerForm.registerEmail.value, password: DOM.registerForm.registerPassword.value };
+        let users = JSON.parse(localStorage.getItem('fixGoUsers')) || [];
+        if (users.some(u => u.email === newUser.email)) {
+          DOM.authMessage.textContent = 'El email ya está registrado.';
+          DOM.authMessage.style.color = 'var(--danger-color)';
+          return;
+        }
+        users.push(newUser);
+        localStorage.setItem('fixGoUsers', JSON.stringify(users));
+        AppState.currentUser = newUser;
+        localStorage.setItem('currentUserFixGo', JSON.stringify(newUser));
+        updateProfileNavLink();
+        updateProfileModalContent(true);
+        Utils.showMessage('Registro exitoso.');
+    }
+    function logoutUser() {
+        AppState.currentUser = null;
+        localStorage.removeItem('currentUserFixGo');
+        updateProfileNavLink();
+        updateProfileModalContent(false);
+        switchAuthTab('login');
+        Utils.showMessage('Sesión cerrada.');
+        if(document.getElementById('diyHelpSection').classList.contains('active')) backToDiyList(); // Recargar la vista de guías
+    }
+
+    // --- Inicialización ---
+    // MODIFICADO: Ahora también inicializa el estado de las guías
+    function initializeApp() {
+      // Inicializar usuarios (incluyendo admin)
+      let users = JSON.parse(localStorage.getItem('fixGoUsers')) || [];
+      if (!users.some(u => u.email === ADMIN_EMAIL)) {
+          users.push({ name: 'Batman', email: ADMIN_EMAIL, password: '1234' });
+          localStorage.setItem('fixGoUsers', JSON.stringify(users));
+      }
+      const storedUser = localStorage.getItem('currentUserFixGo');
+      if (storedUser) AppState.currentUser = JSON.parse(storedUser);
+      
+      // NUEVO: Inicializar el estado de las guías desde localStorage o el DOM
+      const storedGuides = localStorage.getItem('fixGoGuidesData');
+      if (storedGuides) {
+          guidesState = JSON.parse(storedGuides);
+      } else {
+          // Si es la primera vez, parsear el estado inicial desde el DOM
+          document.querySelectorAll('.guide-wrapper').forEach(guideWrapper => {
+              const guideId = guideWrapper.id;
+              guidesState[guideId] = [];
+              guideWrapper.querySelectorAll('li').forEach(li => {
+                  guidesState[guideId].push({
+                      text: li.querySelector('.step-text').innerHTML,
+                      image: li.querySelector('.step-image').src,
+                  });
+              });
+          });
+          saveGuidesState(); // Guardar el estado inicial
+      }
+      
+      updateProfileNavLink();
+      renderDiyIssues();
+      renderWorkshops();
+      
+      // Listeners
+      DOM.navbarLinks.addEventListener('click', e => {
+        const section = e.target.closest('a')?.dataset.section;
+        if (section) {
+          e.preventDefault();
+          section === 'profile' ? openProfileModal() : showSection(section);
+        }
+      });
+      DOM.enterAppBtn.addEventListener('click', enterApp);
+      DOM.backToDiyListBtn.addEventListener('click', backToDiyList);
+      DOM.towTruckForm.addEventListener('submit', handleTowTruckSubmit);
+      DOM.closeProfileModal.addEventListener('click', closeProfileModal);
+      DOM.closeWorkshopModal.addEventListener('click', closeWorkshopModal);
+      DOM.showLoginTab.addEventListener('click', () => switchAuthTab('login'));
+      DOM.showRegisterTab.addEventListener('click', () => switchAuthTab('register'));
+      DOM.loginForm.addEventListener('submit', loginUser);
+      DOM.registerForm.addEventListener('submit', registerUser);
+      DOM.logoutBtnModal.addEventListener('click', logoutUser);
+      DOM.getLocationBtn.addEventListener('click', handleGetLocation);
+      DOM.vehicleTypeSelect.addEventListener('change', handleVehicleTypeChange);
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeApp);
+  </script>
+</body>
+</html>
